@@ -194,7 +194,7 @@ sudo docker image inspect --format '{{.Id}}' "$SECLUME_IMAGE"
 sudo docker image inspect --format '{{.Size}}' "$SECLUME_IMAGE"
 ```
 
-Record the actual image ID and size. These identify a local build, not a registry digest or reproducible-build claim. If the build fails, runs out of memory or fills the disk, stop and record that result; this guide has not measured an e2-small build. Check free space with `df -h` before retrying. Do not substitute the full model image or prune rollback images to hide a failure.
+Record the actual image ID and size. These identify a local build, not a registry digest or reproducible-build claim. If the build fails, runs out of memory or fills the disk, stop and record that result. The [first live record](live-playground.md) establishes one successful e2-small lite build, not general build capacity. Check free space with `df -h` before retrying. Do not substitute the full model image or prune rollback images to hide a failure.
 
 Start Redis and the Proxy, waiting for health. Never combine this file with the development Compose file.
 
