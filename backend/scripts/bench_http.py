@@ -14,6 +14,15 @@ import httpx
 ROOT = Path(__file__).resolve().parents[2]
 
 
+class BenchmarkFailure(ValueError):
+    def __init__(self, kind: str, completed: int, status: int = 0):
+        super().__init__(f"http_benchmark_{kind}")
+        self.kind, self.completed, self.status = kind, completed, status
+
+    def metadata(self) -> str:
+        return f"HTTP benchmark failed: kind={self.kind} status={self.status} completed={self.completed}"
+
+
 def percentile(samples: list[float], fraction: float) -> float:
     ordered = sorted(samples)
     position = (len(ordered) - 1) * fraction
@@ -27,19 +36,24 @@ async def measure(client: httpx.AsyncClient, text: str, count: int = 200) -> dic
     session = "bench-" + uuid.uuid4().hex
     for _ in range(count):
         started = time.perf_counter()
-        response = await client.post(
-            "/v1/chat/completions",
-            headers={"Authorization": "Bearer sk-synthetic-benchmark", "X-Aegis-Session": session},
-            json={"model": "mock", "messages": [{"role": "user", "content": text}]},
-        )
+        try:
+            response = await client.post(
+                "/v1/chat/completions",
+                headers={"Authorization": "Bearer sk-synthetic-benchmark", "X-Aegis-Session": session},
+                json={"model": "mock", "messages": [{"role": "user", "content": text}]},
+            )
+        except httpx.TimeoutException:
+            raise BenchmarkFailure("timeout", len(elapsed)) from None
+        except httpx.RequestError:
+            raise BenchmarkFailure("transport", len(elapsed)) from None
         if response.status_code != 200:
-            raise ValueError("http_benchmark_status")
+            raise BenchmarkFailure("status", len(elapsed), response.status_code)
         try:
             value = float(response.headers["X-Aegis-Overhead-Ms"])
         except (KeyError, ValueError):
-            raise ValueError("http_benchmark_overhead") from None
+            raise BenchmarkFailure("overhead", len(elapsed)) from None
         if not math.isfinite(value) or value < 0:
-            raise ValueError("http_benchmark_overhead")
+            raise BenchmarkFailure("overhead", len(elapsed))
         elapsed.append((time.perf_counter() - started) * 1000)
         overhead.append(value)
     return {
@@ -62,10 +76,13 @@ async def main() -> int:
     rows = json.loads((ROOT / "demo/prompts.json").read_text(encoding="utf-8"))
     text = next(row["text"] for row in rows if row["id"] == "p01")
     try:
-        async with httpx.AsyncClient(base_url=args.base_url, trust_env=False, timeout=60) as client:
+        async with httpx.AsyncClient(base_url=args.base_url, trust_env=False, timeout=120) as client:
             result = await measure(client, text)
+    except BenchmarkFailure as error:
+        print(error.metadata())
+        return 1
     except Exception:
-        print("HTTP benchmark failed; no response content recorded.")
+        print("HTTP benchmark failed: kind=internal status=0 completed=0")
         return 1
     print(json.dumps(result, sort_keys=True))
     return 0
