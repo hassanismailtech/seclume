@@ -629,3 +629,9 @@
 
 - The deployment-doc PR container job built its runtime image and reached the startup refusal assertion, then exited 141. Its docker logs piped to grep -q can close the consumer early, making the producer fail with SIGPIPE under pipefail. Capture the metadata-only startup log in RUNNER_TEMP first, then grep the completed file. Both commands must succeed; no exit suppression or weakened timeout/container-exit assertion is added.
 - Keep this fix on codex/six-hour-ci-pipefail independently of responsive website changes. No application runtime/logging behavior changes. Validate shell syntax and a large-output pipe regression locally, then require the real container job before merging.
+
+### Six-hour delivery: HTTP benchmark diagnostics (2026-12-01)
+
+- Preserve the second failed full verification record unchanged. Development health, layer benchmark and held-out evaluation passed, HTTP benchmark failed again, and cleanup succeeded. The omitted timeout was not the only issue. Subsequent isolated diagnostic runs completed all 200 requests in both lite and full-model configurations; this does not turn either full harness failure into a pass.
+- The laptop's cold full-model diagnostic approached the configured local deadline. Use a 60000 ms NER timeout and 120-second HTTP client timeout only in the maintainer benchmark profile, record them explicitly and retain all failures. Production defaults stay unchanged; no successful request is substituted for a failed benchmark sample. The exact cause of the earlier unclassified HTTP failures remains unproven.
+- Add typed, metadata-only failure classifications with HTTP status and completed-request count. The run-record writer accepts only an anchored whitelist of these diagnostics on failure; exception text, bodies, headers and injected suffixes are discarded. Focused checks: 20 passed in 8.22s; claims lint passed. A fresh complete run is required before claiming harness success.
