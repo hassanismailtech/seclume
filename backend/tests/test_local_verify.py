@@ -36,17 +36,23 @@ def test_child_transcripts_and_errors_are_never_retained(tmp_path: Path, metadat
     assert capsys.readouterr().out == ""
 
 
-def test_build_failure_cleans_up_while_temporary_config_still_exists(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("failed_stage", ["Build development images", "Start and wait for development health"])
+def test_build_failure_cleans_up_while_temporary_config_still_exists(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failed_stage: str) -> None:
     seen = []
 
     def run(self, name, args, env, **kwargs):
         if name == "Source commit":
             return "f" * 40
-        if name == "Build and wait for development health":
+        if name == "Build development images":
             override = json.loads(Path(args[args.index("-f", args.index("-f") + 1) + 1]).read_text())
             configured = override["services"]["aegis"]["environment"]
             assert configured["NER_TIMEOUT_MS"] == env["NER_TIMEOUT_MS"] == "60000"
             assert configured["NER_RUNTIME"] == "torch"
+            assert override["services"]["aegis"]["healthcheck"] == {"start_period": "300s"}
+        if name == "Start and wait for development health":
+            assert args[-2:] == ["--wait-timeout", "600"]
+            assert kwargs["timeout"] == 720
+        if name == failed_stage:
             raise verify.CheckFailed(name)
         if name == "Fallback Compose cleanup":
             configs = [Path(args[index + 1]) for index, value in enumerate(args) if value == "-f"]
