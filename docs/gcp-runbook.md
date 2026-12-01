@@ -1,5 +1,7 @@
 # GCP playground runbook: first deployment
 
+The first authorized deployment was executed on 2026-12-01; see its [live deployment record](live-playground.md) for actual source, image and observed results. The steps below remain an operator guide; expected outputs and rollback instructions are not evidence of execution.
+
 Reviewed against the linked official documentation on 2026-11-23. This is an operator guide for an authorized **synthetic-only** playground deployment, not evidence of a running service or authorization to launch. Read the [deployment boundary](deployment.md), [predeploy report](predeploy-report.md) and [release gates](release-checklist.md) first.
 
 Only the standalone playground profile is used. Authentication is off in that profile; its public surface depends on the supplied restrictive Caddy configuration. The Proxy stays on host loopback, Redis has no published port, and playground requests emit no Telemetry Events or Upstream calls. Lite mode uses patterns and the Nigerian name gazetteer; GLiNER is unavailable. Existing storage/detection qualifications in the [limitations](limitations.md) still apply.
