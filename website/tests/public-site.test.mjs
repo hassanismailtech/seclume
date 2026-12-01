@@ -11,6 +11,42 @@ import { runInNewContext } from "node:vm";
 import { proxy } from "../proxy.ts";
 import { hasMojibake } from "./text-encoding.mjs";
 import { contrast } from "./theme-contrast.mjs";
+import { FLOW_REQUEST, FLOW_ENTITIES, FLOW_MODEL_REQUEST, FLOW_MODEL_REPLY, FLOW_APP_REPLY, flowFragments } from "../components/HeroFlow-data.mjs";
+import { EXAMPLES } from "../lib/playground.ts";
+
+test("HeroFlow uses the approved synthetic fixture and keeps originals out of the illustrated Upstream", async () => {
+  const fixtures = JSON.parse(await readFile(new URL("../../demo/prompts.json", import.meta.url), "utf8"));
+  assert.equal(FLOW_REQUEST, fixtures.find(row => row.id === "p01").text);
+  assert.equal(FLOW_REQUEST, EXAMPLES[0].text);
+  for (const entity of FLOW_ENTITIES) {
+    assert.ok(FLOW_REQUEST.includes(entity.original));
+    assert.equal(FLOW_MODEL_REQUEST.includes(entity.original), false);
+    assert.equal(FLOW_MODEL_REPLY.includes(entity.original), false);
+    assert.ok(FLOW_MODEL_REQUEST.includes(entity.placeholder));
+  }
+  assert.ok(FLOW_APP_REPLY.includes(FLOW_ENTITIES[0].original));
+  assert.equal(FLOW_APP_REPLY.includes("[["), false);
+  for (const text of [FLOW_REQUEST, FLOW_MODEL_REQUEST, FLOW_MODEL_REPLY, "<script>hostile-looking fixture</script>"]) {
+    const parts = flowFragments(text);
+    assert.equal(parts.map(part => part.text).join(""), text);
+    assert.ok(parts.every(part => !part.type || ["PERSON", "PHONE", "BVN"].includes(part.type)));
+  }
+});
+
+test("HeroFlow stays small, locally simulated, pausable and static for reduced motion", async () => {
+  const files = await Promise.all(["HeroFlow.tsx", "HeroFlow.css", "HeroFlow-data.mjs"].map(name => readFile(new URL(`../components/${name}`, import.meta.url))));
+  assert.ok(files.reduce((size, source) => size + Buffer.byteLength(source.toString("utf8").replace(/\r\n/g, "\n")), 0) < 8000, "combined LF-normalized component/data/styles under 8 KB");
+  const [component, css] = files.map(source => source.toString("utf8"));
+  assert.ok(component.includes('aria-hidden="true"'));
+  assert.ok(component.includes("aria-controls={id}"));
+  assert.ok(component.includes("setPlaying(value => !value)"));
+  assert.ok(component.includes("no model call"));
+  assert.equal(/fetch\(|localStorage|sendBeacon|console\./.test(component), false);
+  assert.ok(css.includes("9s"));
+  assert.ok(css.includes("animation-play-state:var(--flow-state)"));
+  assert.ok(css.includes("prefers-reduced-motion:reduce"));
+  assert.ok(css.includes("animation:none !important"));
+});
 
 test("light and dark text, actions, controls and six entity chips meet contrast targets", async t => {
   assert.equal(contrast("#000000", "#ffffff"), 21);
@@ -122,7 +158,9 @@ test("the product has a descriptive identity while brand, source and compatibili
   assert.match(readme, /## Compatibility and project history[\s\S]*originally named Aegis/);
   for (const file of ["components/HomePage.tsx", "components/SiteFooter.tsx", "app/layout.tsx", "app/(marketing)/page.tsx"]) {
     const source = await read(file);
-    assert.ok(source.includes("PRODUCT_NAME"), file);
+    const identitySource = file === "components/HomePage.tsx" ? await read("components/HeroFlow.tsx") : source;
+    if (file === "components/HomePage.tsx") assert.ok(source.includes("<HeroFlow"));
+    assert.ok(identitySource.includes("PRODUCT_NAME"), file);
     assert.ok(source.includes("PRODUCT_DESCRIPTION"), file);
   }
 });

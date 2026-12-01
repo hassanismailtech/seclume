@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { GITHUB_URL } from "@/lib/brand.mjs";
 import { Button } from "@/components/ui/button";
+import { HeroFlow } from "@/components/HeroFlow";
 import { ENTITY_TYPES, EXAMPLES, MAX_CHARS, UNAVAILABLE, playgroundEndpoint, scrubPlayground, splitPlaceholders, type PlaygroundResult } from "@/lib/playground";
 
 const apiBase = process.env.NEXT_PUBLIC_PLAYGROUND_API;
@@ -13,7 +14,7 @@ function Output({ title, text }: { title: string; text: string | undefined }) {
       <h2 className="mb-4 font-medium text-foreground">{title}</h2>
       <p className="min-h-28 whitespace-pre-wrap break-words font-sans text-sm leading-7 text-foreground">
         {text === undefined ? "Submit a synthetic example to see the result." : splitPlaceholders(text).map((part, index) =>
-          part.placeholder ? <mark key={index} className="rounded bg-muted px-1 text-primary">{part.text}</mark> : part.text)}
+          part.placeholder ? <mark key={index} className="entity-chip" data-entity={ENTITY_TYPES.find(type => part.text.startsWith(`[[${type}_`))}><code>{part.text}</code></mark> : part.text)}
       </p>
     </section>
   );
@@ -102,10 +103,11 @@ export default function PlaygroundPage() {
         <table className="w-full text-left text-sm">
           <caption className="border-b border-border p-4 text-left font-medium text-foreground">Detected entities</caption>
           <thead className="bg-card text-muted-foreground"><tr><th scope="col" className="px-4 py-3">Type</th><th scope="col" className="px-4 py-3 text-right">Count</th></tr></thead>
-          <tbody>{ENTITY_TYPES.map(type => <tr key={type} className="border-t border-border text-foreground"><th scope="row" className="px-4 py-3 font-sans font-normal">{type}</th><td className="px-4 py-3 text-right tabular-nums">{result.counts[type]}</td></tr>)}</tbody>
+          <tbody>{ENTITY_TYPES.map(type => <tr key={type} className="border-t border-border text-foreground"><th scope="row" className="px-4 py-3 font-sans font-normal"><span className="entity-chip" data-entity={type}>{type}</span></th><td className="px-4 py-3 text-right tabular-nums">{result.counts[type]}</td></tr>)}</tbody>
         </table>
       </section>}
       <p className="mt-6 text-sm leading-6 text-muted-foreground">The API uses a temporary Session Map in Redis and requests cleanup after each call, with a short TTL as a fallback. Playground requests emit no Telemetry Events. This page keeps input and results in memory while open.</p>
+      <div className="mt-12"><HeroFlow compact /></div>
     </main>
   );
 }
