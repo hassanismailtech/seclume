@@ -144,7 +144,7 @@ button, [data-slot="button"] { min-height: 44px; min-width: 44px; }
 @media (max-width: 767px) {
   .landing-page > section, .landing-page .hero-section, .marketing-page { padding-block: 64px; }
   .landing-page .hero-description { font-size: 17px; }
-  .landing-page pre { font-size: 12px; }
+  .landing-page pre { font-size: 13px; }
   .section-title { font-size: 26px; }
 }
 @media (min-width: 768px) and (max-width: 1100px) { .hero-title { font-size: 56px; } }
@@ -162,8 +162,16 @@ button, [data-slot="button"] { min-height: 44px; min-width: 44px; }
 [data-entity="EMAIL"] { --entity-accent: var(--entity-email); --entity-bg: var(--entity-email-bg); --entity-ink: var(--entity-email-text); }
 
 .landing-page p, footer p { max-width: 65ch; }
+.landing-page > section > div > p { font-size: 16px; }
+.landing-page #how-it-works { font-size: 17px; }
+.landing-page [data-slot="table-cell"] a { display: inline-flex; align-items: center; min-height: 44px; }
+.landing-page [data-slot="table-head"] { color: var(--muted-foreground); }
+.site-wordmark, header a, [data-slot="sheet-content"] a { min-height: 44px; }
+.site-wordmark { align-items: center; }
+.marketing-page nav a { min-height: 44px; }
+.entity-chip { font-size: 13px; }
 .landing-page .hero-description { max-width: 60ch; }
-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+footer a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 
 a:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
 

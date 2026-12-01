@@ -15,19 +15,19 @@ export function SiteFooter() {
   return (
     <footer className="bg-muted px-4 py-16 sm:px-6">
       <div className="mx-auto max-w-[1120px]">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
           {columns.map((column) => (
             <div key={column.title}>
-              <p className="font-sans text-sm font-semibold text-foreground">{column.title}</p>
+              <p className="font-sans text-base font-semibold text-foreground">{column.title}</p>
               <ul className="mt-3 space-y-1">
-                {column.links.map(([label, href]) => <li key={href}><Link href={href} className="text-sm text-muted-foreground transition-colors duration-150 ease-in-out hover:text-primary">{label}</Link></li>)}
+                {column.links.map(([label, href]) => <li key={href}><Link href={href} className="text-base text-muted-foreground transition-colors duration-150 ease-in-out hover:text-primary">{label}</Link></li>)}
               </ul>
             </div>
           ))}
         </div>
-        <p className="mt-10 max-w-2xl text-sm leading-6 text-muted-foreground">{PRODUCT_DESCRIPTION}</p>
-        <p className="mt-2 text-sm text-muted-foreground">{MAINTENANCE_NOTE}</p>
-        <div className="mt-6 flex flex-col gap-5 pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <p className="mt-10 max-w-2xl text-base leading-6 text-muted-foreground">{PRODUCT_DESCRIPTION}</p>
+        <p className="mt-2 text-base text-muted-foreground">{MAINTENANCE_NOTE}</p>
+        <div className="mt-6 flex flex-col gap-5 pt-6 text-base text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <span className="inline-flex items-center gap-2"><BrandMark className="size-6" />{PRODUCT_NAME} · open source · Apache-2.0</span>
           <nav className="flex flex-wrap gap-x-4 gap-y-2" aria-label="Legal navigation">
             {legalLinks.map(([label, href]) => <Link key={href} href={href} className="transition-colors duration-150 ease-in-out hover:text-primary">{label}</Link>)}

@@ -92,8 +92,8 @@ export default function PlaygroundPage() {
         {result && <p className="text-muted-foreground">Result ready · Mode: {result.mode} · Scrubber time: {result.overhead_ms.toFixed(2)} ms</p>}
       </div>
       {(!available || message === UNAVAILABLE) && <nav aria-label="Playground alternatives" className="mt-4 flex flex-wrap gap-4 text-sm text-primary">
-        <a href={GITHUB_URL} className="underline underline-offset-4">View source</a>
-        <a href={`${GITHUB_URL}/blob/main/docs/quickstart.md`} className="underline underline-offset-4">Docker quickstart</a>
+        <a href={GITHUB_URL} className="inline-flex min-h-11 items-center underline underline-offset-4">View source</a>
+        <a href={`${GITHUB_URL}/blob/main/docs/quickstart.md`} className="inline-flex min-h-11 items-center underline underline-offset-4">Docker quickstart</a>
       </nav>}
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         <Output title="Scrubbed input" text={result?.scrubbed} />
