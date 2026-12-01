@@ -624,3 +624,8 @@
 - Inspection found that the temporary Compose override omitted NER_TIMEOUT_MS, NER_RUNTIME and NER_MODEL. Forward the harness settings explicitly and test the generated container override before rerunning. The omission is confirmed; attributing the HTTP failure to it remains unproven. No production runtime default changes.
 - Correct the earlier thread-cap assumption: existing warm-up calls torch.set_num_threads(min(4, os.cpu_count())), overriding the OMP/MKL environment suggestion. The harness records that fact; neither old measurements nor production code are rewritten. HTTP requests originate on the host, through the containerised Proxy.
 - Focused benchmark/harness checks: 14 passed in 3.75s. Preserve the failed record unchanged and create a new record for the rerun.
+
+### Six-hour delivery: startup CI pipe handling (2026-12-01)
+
+- The deployment-doc PR container job built its runtime image and reached the startup refusal assertion, then exited 141. Its docker logs piped to grep -q can close the consumer early, making the producer fail with SIGPIPE under pipefail. Capture the metadata-only startup log in RUNNER_TEMP first, then grep the completed file. Both commands must succeed; no exit suppression or weakened timeout/container-exit assertion is added.
+- Keep this fix on codex/six-hour-ci-pipefail independently of responsive website changes. No application runtime/logging behavior changes. Validate shell syntax and a large-output pipe regression locally, then require the real container job before merging.

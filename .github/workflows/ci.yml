@@ -98,7 +98,8 @@ jobs:
           docker start startup-guard
           exit_code=$(timeout 30s docker wait startup-guard)
           test "$exit_code" -gt 0
-          docker logs startup-guard 2>&1 | grep -Fq 'Refusing to start: BIND_HOST is not loopback'
+          docker logs startup-guard > "$RUNNER_TEMP/startup-guard.log" 2>&1
+          grep -F 'Refusing to start: BIND_HOST is not loopback' "$RUNNER_TEMP/startup-guard.log"
       - name: Check Compose health
         run: |
           docker compose up --detach --no-build --wait --wait-timeout 180
