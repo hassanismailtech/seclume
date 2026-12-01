@@ -1,5 +1,20 @@
 # Verification run records
 
+## Current batch: 2026-12-01
+
+The batch is closed. No complete local harness pass was obtained; do not restart it as part of closeout. See [delivery status](../delivery-status.md) for the verified live/CI results and deferred work.
+
+| Record | Result | Last observed outcome |
+|---|---|---|
+| [Attempt 1](2026-12-01-DESKTOP-PC3SKAU-092747-59b22d41.md) | FAIL | Layer benchmark/evaluation passed; HTTP benchmark failed; cleanup passed. |
+| [Attempt 2](2026-12-01-DESKTOP-PC3SKAU-102723-d0396353.md) | FAIL | Layer benchmark/evaluation passed; HTTP benchmark failed; cleanup passed. |
+| [Attempt 3](2026-12-01-DESKTOP-PC3SKAU-122055-2cc311b7.md) | FAIL | Images built; startup health failed; cleanup passed. |
+| [Attempt 4](2026-12-01-DESKTOP-PC3SKAU-125641-196b38c1.md) | FAIL | Environment capture failed before container commands. |
+| [Attempt 5](2026-12-01-DESKTOP-PC3SKAU-130217-94e73a4a.md) | CANCELED / nonzero | Operator stopped image building at the maintainer's closeout instruction; cleanup passed. Its FAIL summary is not a new application diagnosis. |
+| [Website audit](2026-12-01-website-audit.md) | Scoped observations | Baseline mobile performance 72; completed post-fix accessibility/best-practices/SEO checks 100 each. |
+
+## Harness usage and evidence policy
+
 Every published performance number must cite a run record identifying the source revision, hardware, execution mode and actual command result. A benchmark is local evidence, not a production capacity claim. Quality evidence in metrics.txt remains the synthetic, project-authored evaluation; never relabel a lite-mode run as full-model accuracy.
 
 From a clean checkout, start Docker Desktop (Linux containers) and run one of these from the repository root:

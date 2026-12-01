@@ -2,6 +2,14 @@
 
 ## ASSUMPTIONS
 
+### Closeout and repository structure (2026-12-01)
+
+- The maintainer requested an end to repeated verification attempts and a formal repository closeout. Stop further benchmark/audit runs. Cancel the fifth local image build through its verified task-owned client process tree; the harness returned nonzero and completed fallback Compose cleanup with exit 0. Preserve that run unchanged and classify the operator cancellation in the run-record index, rather than treating it as a new runtime failure.
+- Consolidate current state in docs/delivery-status.md, document the existing source/deployment/evidence layout in docs/repository-map.md, and link both from README and docs/index.md. Index all five attempts and the completed website audits. Keep historical decisions and failed records; no broad directory/code-identifier rename, dependency addition, PRD edit or licence edit is needed.
+- The post-fix Lighthouse report completed before cleanup: accessibility, best practices and SEO each scored 100; mobile performance was not rerun. The earlier score of 72 and its slow-host warning remain the only mobile-performance result. Full local verification, the earlier performance target, physical-phone review and notification delivery remain open and explicitly documented.
+- All requested application changes are already deployed. Remaining maintainer-profile/closeout work stays reviewable in PR #89; no complete local pass or new release authorization is inferred from focused tests, source CI or this cleanup.
+
+
 ### Six-hour delivery: responsive polish (2026-12-01)
 
 - Final composition follow-up: render deployment choices as a wrapping semantic list instead of a repeated icon-card row. The unfiltered inspection before this adjustment measured body text at 16px and removed the small-text/contrast findings (five style FAIL, four WARN remained, including explicit-brief exceptions). Final local lint/tests/build passed again: 49 tests, 6371.5736 ms, 72/72 generated pages. Retain raw inspection results and identify any explicit allowances separately.
@@ -675,3 +683,4 @@
 - Local verification-startup checks: 21 passed in 5.18s; claims lint passed; diff check passed. Full rerun remains separate evidence.
 
 - The fourth attempt failed during environment capture before its first command. Preserve that record unchanged; do not infer a container failure from its empty prior summary. A subsequent standalone hardware probe succeeded and returned the same Windows/AMD/core/RAM metadata. Add an explicit failed environment-capture step with no child output, tested against a synthetic private error. Focused checks: 22 passed in 2.66s; claims lint passed. A new complete run is still required.
+- Closeout checks: claims lint passed; 76 local documentation link targets and 13 mapped directories exist. Task Compose cleanup exited 0; Docker Desktop subsequently reported not running. No benchmark/audit was restarted after closeout.
