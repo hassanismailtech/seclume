@@ -45,7 +45,7 @@ def test_build_failure_cleans_up_while_temporary_config_still_exists(tmp_path: P
         if name == "Build and wait for development health":
             override = json.loads(Path(args[args.index("-f", args.index("-f") + 1) + 1]).read_text())
             configured = override["services"]["aegis"]["environment"]
-            assert configured["NER_TIMEOUT_MS"] == env["NER_TIMEOUT_MS"] == "10000"
+            assert configured["NER_TIMEOUT_MS"] == env["NER_TIMEOUT_MS"] == "60000"
             assert configured["NER_RUNTIME"] == "torch"
             raise verify.CheckFailed(name)
         if name == "Fallback Compose cleanup":
@@ -80,3 +80,16 @@ def test_provider_credentials_and_overrides_are_not_inherited(monkeypatch: pytes
     assert env["UPSTREAM_BASE_URL"] == "http://mock-upstream:9000/v1"
     assert "AEGIS_KEYS_FILE" not in env
     assert env["OPENAI_API_KEY"] == "sk-synthetic-local-verification"
+
+
+@pytest.mark.parametrize("message", ["HTTP benchmark failed: kind=status status=503 completed=2", "HTTP benchmark failed: kind=private-fixture status=503 completed=2", "HTTP benchmark failed: kind=status status=503 completed=2\nprivate-fixture-error"])
+def test_failed_benchmark_retains_only_strict_metadata(tmp_path: Path, message: str) -> None:
+    record = verify.Record(tmp_path / "record.md")
+    command = [sys.executable, "-c", f"import sys; print({message!r}); sys.exit(1)"]
+    with pytest.raises(verify.CheckFailed):
+        record.run("HTTP benchmark", command, verify.environment(), metadata=True)
+    record.close(False)
+    text = (tmp_path / "record.md").read_text()
+    assert "private-fixture" not in text
+    if "private-fixture" not in message:
+        assert message in text

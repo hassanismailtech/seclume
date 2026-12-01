@@ -46,6 +46,8 @@ class Record:
         if metadata and code == 0:
             self.write("\n```text\n" + result.stdout.strip() + "\n```")
         if code:
+            if metadata and re.fullmatch(r"HTTP benchmark failed: kind=(?:status|overhead|timeout|transport|internal) status=(?:0|[1-5]\d{2}) completed=(?:\d|[1-9]\d|1\d\d|200)\n?", result.stdout):
+                self.write("\n" + result.stdout.strip())
             raise CheckFailed(name)
         return result.stdout or ""
 
@@ -59,7 +61,7 @@ class Record:
 
 def environment() -> dict:
     env = {key: value for key, value in os.environ.items() if not key.startswith(("AEGIS_", "UPSTREAM_", "PLAYGROUND_", "NER_", "OPENAI_", "ANTHROPIC_"))}
-    env.update(PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1", OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", NER_ENABLED="true", NER_RUNTIME="torch", NER_TIMEOUT_MS="10000", NER_MODEL="urchade/gliner_small-v2.1", UPSTREAM_BASE_URL="http://mock-upstream:9000/v1", UPSTREAM_API_KEY="", UPSTREAM_MODEL_OVERRIDE="", AEGIS_DEMO_TOKEN="", AEGIS_TICKET_SECRET="", OPENAI_API_KEY="sk-synthetic-local-verification", CORS_ORIGINS="http://127.0.0.1:3001", PLAYGROUND_ENABLED="false", AEGIS_URL="http://127.0.0.1:8000", REDIS_URL="redis://127.0.0.1:6379/0")
+    env.update(PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1", OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", NER_ENABLED="true", NER_RUNTIME="torch", NER_TIMEOUT_MS="60000", NER_MODEL="urchade/gliner_small-v2.1", UPSTREAM_BASE_URL="http://mock-upstream:9000/v1", UPSTREAM_API_KEY="", UPSTREAM_MODEL_OVERRIDE="", AEGIS_DEMO_TOKEN="", AEGIS_TICKET_SECRET="", OPENAI_API_KEY="sk-synthetic-local-verification", CORS_ORIGINS="http://127.0.0.1:3001", PLAYGROUND_ENABLED="false", AEGIS_URL="http://127.0.0.1:8000", REDIS_URL="redis://127.0.0.1:6379/0")
     return env
 
 
@@ -92,7 +94,7 @@ def main() -> int:
     workspace = tempfile.TemporaryDirectory(prefix="seclume-verify-")
     record.write(f"# Local verification run\n\nUTC: {now.isoformat()}\n\nStatus is recorded in the final summary. Measurements are local, synthetic and project-authored; they are not independent evaluation or production capacity. HTTP requests originate on the host and traverse the containerised Proxy; the Scrubber benchmark/evaluation use the host Python environment.\n")
     try:
-        record.write("## Environment\n\nHost and development-container OMP_NUM_THREADS=2 and MKL_NUM_THREADS=2. Existing torch warm-up overrides its intra-op thread count to min(4, os.cpu_count()); these variables are not a two-thread torch cap. NER runtime=torch, enabled=true, timeout=10000 ms.\n\n```json\n" + json.dumps(hardware(), indent=2) + "\n```")
+        record.write("## Environment\n\nHost and development-container OMP_NUM_THREADS=2 and MKL_NUM_THREADS=2. Existing torch warm-up overrides its intra-op thread count to min(4, os.cpu_count()); these variables are not a two-thread torch cap. NER runtime=torch, enabled=true, local benchmark timeout=60000 ms (production default unchanged). HTTP client timeout=120s.\n\n```json\n" + json.dumps(hardware(), indent=2) + "\n```")
         commit = record.run("Source commit", ["git", "rev-parse", "HEAD"], env, metadata=True).strip()
         dirty = subprocess.run(["git", "status", "--porcelain", "--", ".", ":!docs/run-records"], cwd=ROOT, capture_output=True, check=True).stdout
         record.write(f"\nDirty checkout excluding run records: {bool(dirty)}.")
