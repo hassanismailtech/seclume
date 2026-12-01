@@ -14,6 +14,8 @@ Seclume is an OpenAI- and Anthropic-compatible Proxy. Its Scrubber replaces dete
 
 [Try the live synthetic playground](https://www.seclume.tech/playground). The public service uses lite detection; it makes no Upstream call and returns scrubbed output only. See the [deployment record](docs/live-playground.md) for the pinned API image, observed checks and remaining limitations. Use synthetic examples only.
 
+Start with the [delivery status](docs/delivery-status.md) for completed work and open verification gates, or the [repository map](docs/repository-map.md) to find the relevant source and operating guide.
+
 The umbrella brand remains Seclume; this product is Seclume Proxy. Website and dashboard site links use `NEXT_PUBLIC_SITE_URL` (default `https://seclume.tech`); website contact settings default to the confirmed security, hello and privacy mailboxes. See [public identity configuration](docs/configuration.md#public-identity-and-contacts) before changing a domain or contact address. Rebuild and redeploy the apps after changing their settings; repository Markdown and GitHub URLs are maintained separately.
 
 [![CI](https://github.com/hassanismailtech/seclume/actions/workflows/ci.yml/badge.svg)](https://github.com/hassanismailtech/seclume/actions/workflows/ci.yml)

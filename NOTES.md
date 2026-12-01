@@ -2,6 +2,14 @@
 
 ## ASSUMPTIONS
 
+### Closeout and repository structure (2026-12-01)
+
+- The maintainer requested an end to repeated verification attempts and a formal repository closeout. Stop further benchmark/audit runs. Cancel the fifth local image build through its verified task-owned client process tree; the harness returned nonzero and completed fallback Compose cleanup with exit 0. Preserve that run unchanged and classify the operator cancellation in the run-record index, rather than treating it as a new runtime failure.
+- Consolidate current state in docs/delivery-status.md, document the existing source/deployment/evidence layout in docs/repository-map.md, and link both from README and docs/index.md. Index all five attempts and the completed website audits. Keep historical decisions and failed records; no broad directory/code-identifier rename, dependency addition, PRD edit or licence edit is needed.
+- The post-fix Lighthouse report completed before cleanup: accessibility, best practices and SEO each scored 100; mobile performance was not rerun. The earlier score of 72 and its slow-host warning remain the only mobile-performance result. Full local verification, the earlier performance target, physical-phone review and notification delivery remain open and explicitly documented.
+- All requested application changes are already deployed. Remaining maintainer-profile/closeout work stays reviewable in PR #89; no complete local pass or new release authorization is inferred from focused tests, source CI or this cleanup.
+
+
 ### Six-hour delivery: responsive polish (2026-12-01)
 
 - Final composition follow-up: render deployment choices as a wrapping semantic list instead of a repeated icon-card row. The unfiltered inspection before this adjustment measured body text at 16px and removed the small-text/contrast findings (five style FAIL, four WARN remained, including explicit-brief exceptions). Final local lint/tests/build passed again: 49 tests, 6371.5736 ms, 72/72 generated pages. Retain raw inspection results and identify any explicit allowances separately.
@@ -666,3 +674,13 @@
 - Lighthouse 13.6.0 was used as a temporary Apache-2.0 audit tool outside the repository; no application package or lockfile changed. The first production mobile audit found a colour-only inline methodology link. Give it a persistent underline rather than relying on colour/hover. Preserve the audit report and rerun against the deployed fix.
 - The initial mobile performance result includes Lighthouse's slow-host CPU warning while a full local image build was active. It is not a verified passing performance gate. Keep the original result and qualify any idle-host rerun separately; do not change throttling or relabel a desktop score as mobile to meet a target.
 - Production browser submission again returned ready in lite mode, six Placeholders and six entity rows, without horizontal overflow. The live sitemap crawl returned 65 HTML pages, zero HTTP failures and zero encoding failures. External smoke passed all seven checks again; the production Redis Telemetry Event stream remained length zero after requests.
+
+### Six-hour delivery: local cold-start verification grace (2026-12-01)
+
+- Preserve the third full attempt as FAIL. BuildKit records rm2coa9tp2x1xd0l0ldorguk0 (runtime) and zb1ai4tinnpjxnb5853tvivfy (mock) completed; the runtime image aegis:verify-68cbb478ae13 exists. Docker events for that run showed health_status: unhealthy before cleanup. Fallback cleanup exited 0. This is a local startup-health failure, not a failed image build or a passing benchmark.
+- Only the maintainer profile gets a 300-second full-model startup grace and a bounded 600-second health wait (720-second command timeout). The separate CI/runtime and live lite health settings stay unchanged. A health response must still succeed; no readiness assertion or failure exit is suppressed. Earlier diagnostics showed slow local model startup, but no unrecorded crash/OOM explanation is asserted.
+- Split image building from starting/waiting so future records identify the failing stage; record the unique Compose project names for precise recovery. Keep both build-failure and health-failure cleanup tests, including existing temporary-config lifetime, fixed environment and timeout assertions. Create a fresh run record after the checks pass.
+- Local verification-startup checks: 21 passed in 5.18s; claims lint passed; diff check passed. Full rerun remains separate evidence.
+
+- The fourth attempt failed during environment capture before its first command. Preserve that record unchanged; do not infer a container failure from its empty prior summary. A subsequent standalone hardware probe succeeded and returned the same Windows/AMD/core/RAM metadata. Add an explicit failed environment-capture step with no child output, tested against a synthetic private error. Focused checks: 22 passed in 2.66s; claims lint passed. A new complete run is still required.
+- Closeout checks: claims lint passed; 76 local documentation link targets and 13 mapped directories exist. Task Compose cleanup exited 0; Docker Desktop subsequently reported not running. No benchmark/audit was restarted after closeout.
