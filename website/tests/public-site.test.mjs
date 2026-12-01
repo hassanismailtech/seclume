@@ -10,6 +10,30 @@ import { applyTheme, readTheme, themeBootstrap, THEME_KEY } from "../lib/theme.t
 import { runInNewContext } from "node:vm";
 import { proxy } from "../proxy.ts";
 import { hasMojibake } from "./text-encoding.mjs";
+import { contrast } from "./theme-contrast.mjs";
+
+test("light and dark text, actions, controls and six entity chips meet contrast targets", async t => {
+  assert.equal(contrast("#000000", "#ffffff"), 21);
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  for (const [theme, selector] of [["light", ":root"], ["dark", ".dark"]]) {
+    const block = css.slice(css.indexOf(selector + " {"), css.indexOf("}", css.indexOf(selector + " {")));
+    const values = Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[a-f\d]{6});/gi)].map(match => [match[1], match[2]]));
+    const pairs = [];
+    for (const background of ["background", "card", "muted"]) {
+      for (const foreground of ["foreground", "muted-foreground", "primary", "success-text", "warning-text", "destructive"]) pairs.push([foreground, background, 4.5]);
+      for (const control of ["input", "primary"]) pairs.push([control, background, 3]);
+    }
+    pairs.push(["primary-foreground", "primary", 4.5], ["primary-foreground", "primary-hover", 4.5]);
+    for (const entity of ["person", "phone", "bvn", "nin", "account", "email"]) pairs.push([`entity-${entity}-text`, `entity-${entity}-bg`, 4.5]);
+    t.diagnostic(`${theme} | foreground | background | contrast | minimum`);
+    for (const [foreground, background, minimum] of pairs) {
+      assert.ok(values[foreground] && values[background], `defined ${theme} ${foreground}/${background}`);
+      const ratio = contrast(values[foreground], values[background]);
+      t.diagnostic(`${theme} | ${foreground} ${values[foreground]} | ${background} ${values[background]} | ${ratio.toFixed(2)}:1 | ${minimum}:1`);
+      assert.ok(ratio >= minimum, `${theme} ${foreground}/${background} ${ratio.toFixed(2)}:1`);
+    }
+  }
+});
 
 test("encoding checks distinguish real Unicode from corrupted arrows, currency and replacement characters", () => {
   for (const value of ["\u20A650,000", "\u2192", "\u2502", "\u251C\u2500", "\u2014"]) assert.equal(hasMojibake(value), false);

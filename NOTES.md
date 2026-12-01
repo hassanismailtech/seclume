@@ -3,6 +3,15 @@
 ## ASSUMPTIONS
 
 
+### Six-hour delivery: theme and contrast (2026-12-01)
+
+- Implement the adopted C brief on codex/six-hour-theme from verification head 26e8d2f: brighter light surfaces, blue actions, dark variant, six categorical identifier accents, button/focus/card/footer styling. No copy, claim, dependency, protocol-identifier or backend change. This is a component/style pass with an explicit supplied direction, so no random page art-direction redraw is needed. Keep the requested quiet 1px cards despite the design skill's generic house preference against outlined boxes. Hero composition and motion are separate D work.
+- Requested amber/coral/teal chip colours do not meet AA as small text on their light tints; keep the supplied hues as accents and use darker categorical inks. The phone's initial blue ink measured 4.49:1 on its tint, so its text uses the darker action-hover blue. All 64 tested light/dark text/action/control/entity foreground-background pairs now pass (text >=4.5:1; controls/focus >=3:1). The complete pair table was printed by the focused website contrast test. The soft blue focus halo is supported by a solid blue outline; it is not the sole focus indicator.
+- Browser measurements at 360, 390, 768, 1024 and 1280 pixels show no horizontal overflow and all visible native/buttons at least 44px high. The first browser pass caught a 32px mobile sheet trigger whose data-slot replaces button; the final rule covers native buttons too. Dark mode toggles and its pressed state matches the midnight background. Reviewed saved light desktop/phone and dark desktop screenshots under the local Codex visualizations directory.
+- Final local checks: 47 website tests passed (0 failed/skipped; 1448.8999 ms), lint exited 0, production build generated 72/72 pages, claims lint passed. Full backend validation from the unchanged verification source also completed after explicit IPv4 loopback configuration: 322 passed, 3 warnings, leaks 0/35, 197.22s, including real-Redis lifespan and live SSE. The original localhost failures remain recorded above; no runtime URL default is changed.
+- The before-design inspector recorded 11 style FAIL / 6 WARN. These are baseline findings, not a passing design gate. The theme images show the palette/focus/target fixes; final composition, simulation and responsive inspection remain D/E work. No claim of a completed full local verification harness run is made while its full-image build is running.
+
+
 ### Six-hour delivery: local verification (2026-12-01)
 
 - Build the cross-platform maintainer harness from SIX_DAY_PLAN.md on codex/six-hour-local-verification, based on merged catalogue main c99ec0e. Use existing synthetic fixtures and the local mock Upstream; no real provider key or new Python/npm dependency. Record hardware, Docker VM resources, exact source/dirty state, modes, failures and cleanup results. Keep source transcripts and Session Map contents out of logs and run records; the existing verbose demo must run with output discarded and only its exit status recorded.
