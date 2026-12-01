@@ -3,6 +3,13 @@
 ## ASSUMPTIONS
 
 
+### Six-hour delivery: local verification (2026-12-01)
+
+- Build the cross-platform maintainer harness from SIX_DAY_PLAN.md on codex/six-hour-local-verification, based on merged catalogue main c99ec0e. Use existing synthetic fixtures and the local mock Upstream; no real provider key or new Python/npm dependency. Record hardware, Docker VM resources, exact source/dirty state, modes, failures and cleanup results. Keep source transcripts and Session Map contents out of logs and run records; the existing verbose demo must run with output discarded and only its exit status recorded.
+- Add bench_http.py first: exactly 200 sequential loopback Proxy requests using p01, separate HTTP roundtrip and X-Aegis-Overhead-Ms p50/p95/p99, finite nonnegative header validation, metadata-only failures. Eight focused benchmark tests passed in 1.03s, including HTTP failure, missing/invalid header and output privacy cases. This is benchmark tooling, not a published performance result.
+- The harness will reserve a new run record exclusively, clean up only its own Compose project(s), fail on any failed check, and retain failure evidence rather than overwriting a prior run. Preserve existing runtime/deployment behavior and source metrics. A measured run is required before public performance wording changes.
+
+
 ### Six-hour delivery: identifier catalogue (2026-12-01)
 
 - The maintainer adopted SIX_DAY_PLAN.md, shortened the target to six hours, authorized merging green changes/deployment, and selected GCP project seclume with implementation choices delegated to repository guidance. Dated exam freeze instructions are superseded by the explicit merge/deploy reply. Keep the private plan out of Git; no detector, dependency, compatibility-identifier, PRD or LICENSE changes.
