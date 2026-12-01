@@ -180,7 +180,7 @@ test("landing latency values match the recorded benchmark and retain its qualifi
   assert.equal(samples.length, 4);
   for (const [, p50, p95] of samples) assert.ok(notes.includes(`${p50} / ${p95} ms`));
   for (const detail of ["2026-10-28", "Windows", "14.9 GB RAM", "CPU model not recorded", "100 runs", "model cache bypassed", "layer timings", "HTTP 503"]) assert.ok(home.includes(detail), detail);
-  assert.ok(home.includes('/blob/faabe2e/NOTES.md#phase-2-task-4-onnx-skip-and-cache'));
+  assert.ok(home.includes('/blob/main/docs/run-records/2026-10-28-demo-laptop-historical.md'));
   assert.ok(home.includes('http://127.0.0.1:8000/v1'));
   assert.ok(home.includes('# was https://api.openai.com/v1'));
 });

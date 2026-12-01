@@ -13,6 +13,14 @@ _EXTENSIONS = {".md", ".mdx", ".ts", ".tsx", ".js", ".jsx", ".json", ".html", ".
 _IGNORED_DIRS = {"node_modules", ".next", ".git", ".vercel"}
 _OUTPUT_DIRS = {"out", "dist", "build", "coverage"}
 _LOCKFILES = {"package-lock.json", "npm-shrinkwrap.json"}
+_PERFORMANCE = re.compile(
+    r"\b(?:p(?:50|95|99)|latency|overhead)\s*(?:[=:]|about|under)?\s*"
+    r"\d+(?:\.\d+)?(?:\s*(?:to|-)\s*\d+(?:\.\d+)?)?\s*(?:ms|s|milliseconds?|seconds?)\b"
+    r"|\b\d+(?:\.\d+)?\s*(?:ms|s|milliseconds?|seconds?)\s+p(?:50|95|99)\b",
+    re.IGNORECASE,
+)
+_RUN_REFERENCE = re.compile(r"(?:docs/)?run-records/([A-Za-z0-9][A-Za-z0-9_.-]*\.md)(?:#[A-Za-z0-9_-]+)?")
+_SOURCE_CONSTANT = re.compile(r"\bconst\s+([A-Za-z_]\w*)\s*=\s*([`\"'])(.*?)\2\s*;")
 _RULES = tuple((name, re.compile(pattern, re.IGNORECASE)) for name, pattern in [
     ("guarantee", r"\bguarantee[sd]?\b"),
     ("zero_knowledge", r"\bzero[- ]knowledge\b"),
@@ -58,7 +66,16 @@ def scan(root: Path) -> list[Finding]:
     findings = []
     for path in source_files(root):
         relative = path.relative_to(root)
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        source = path.read_text(encoding="utf-8")
+        constants = {match[1]: match[3] for match in _SOURCE_CONSTANT.finditer(source)}
+        for number, line in enumerate(source.splitlines(), start=1):
+            # A run record is its own evidence. Archived budgets are specifications,
+            # not a measured-performance claim. Lexical rules still apply below.
+            if _PERFORMANCE.search(line) and relative.as_posix() != "docs/PRD.md" and relative.parts[:2] != ("docs", "run-records"):
+                evidence = line + " " + " ".join(value for name, value in constants.items() if re.search(rf"\b{re.escape(name)}\b", line))
+                records = [root / "docs/run-records" / name for name in _RUN_REFERENCE.findall(evidence)]
+                if not any(record.is_file() and not record.is_symlink() and record.stat().st_size > 0 for record in records):
+                    findings.append(Finding(relative, number, "performance_run_record"))
             if _ALLOW_MARKER in line:
                 continue
             if relative.as_posix() == "docs/PRD.md" and line == _PRD_QUOTE:

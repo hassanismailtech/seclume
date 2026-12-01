@@ -59,7 +59,7 @@ const steps = [
   },
 ];
 
-const benchmarkSource = `${GITHUB_URL}/blob/faabe2e/NOTES.md#phase-2-task-4-onnx-skip-and-cache`;
+const benchmarkSource = `${GITHUB_URL}/blob/main/docs/run-records/2026-10-28-demo-laptop-historical.md`;
 const evidence = [
   ["Rules + gazetteer, 60 words", "p50 0.15 ms / p95 0.25 ms", benchmarkSource, "Benchmark record"],
   ["Cold GLiNER (Torch), 60 words", "p50 439.2 ms / p95 734.2 ms", benchmarkSource, "Benchmark record"],

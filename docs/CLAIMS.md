@@ -1,6 +1,6 @@
 # Claims register
 
-Public text may only use rows marked **OK**, with the stated qualifier. Numbers come from `docs/metrics.txt` and `NOTES.md` benchmark tables. Update this file in the same PR that changes behaviour.
+Public text may only use rows marked **OK**, with the stated qualifier. Quality numbers come from `docs/metrics.txt`. Performance numbers require an adjacent run-record citation. Historical notes may be transcribed with their missing environment fields explicitly marked; a transcription is not a new measured run. Update this file in the same PR that changes behaviour.
 
 | Claim | Status | Qualifier / evidence |
 |---|---|---|
@@ -20,9 +20,9 @@ Public text may only use rows marked **OK**, with the stated qualifier. Numbers 
 | Placeholders remain stable across conversation requests using `X-Aegis-Session` | OK | Reuse the same header within the same tenant and the Session Map's sliding TTL. State expiry or loss ends that mapping. `main._session_id`, `test_roundtrip.py`, `test_session_map.py` |
 | Source code is Apache-2.0; design partners are being sought for a free self-hosted pilot | OK | `LICENSE`; this is an invitation, not evidence of existing partners or customers. Interest uses `hello@seclume.tech` with synthetic descriptions only; no response-time commitment. |
 | Published contact mailboxes are security@seclume.tech, hello@seclume.tech and privacy@seclume.tech | OK | Maintainer confirmed all three working on 2026-11-19. Security reports use the security mailbox or GitHub private advisories; hello is for general inquiries/design partners; privacy is for privacy inquiries. No delivery, response-time, hosted-service or finalized-policy assurance. |
-| Rule layer overhead | OK, as measured | p50 about 0.15 to 0.22 ms on 60 words (dev laptop, `bench_scrub.py`) |
-| Model layer overhead | OK, as measured | Cold p50 about 350 to 440 ms (60 words) and about 3.2 to 4.3 s (500 words); long text exceeds the 2 s default timeout and is blocked (503) |
-| Cached or skipped model calls are fast | OK | about 0.4 ms p50 / under 2 ms p95 on cache hit or skip |
+| Rule layer overhead | OK, historical measurement only | p50 about 0.15 to 0.22 ms on 60 words (dev laptop, `bench_scrub.py`)  [Historical run record](run-records/2026-10-28-demo-laptop-historical.md); CPU/cores and full command output were not recorded. |
+| Model layer overhead | OK, historical measurement only | Cold p50 about 350 to 440 ms (60 words) and about 3.2 to 4.3 s (500 words); long text exceeds the 2 s default timeout and is blocked (503)  [Historical run record](run-records/2026-10-28-demo-laptop-historical.md); CPU/cores and full command output were not recorded. |
+| Cached or skipped model calls are fast | OK | about 0.4 ms p50 / under 2 ms p95 on cache hit or skip  [Historical run record](run-records/2026-10-28-demo-laptop-historical.md); CPU/cores and full command output were not recorded. |
 | Nigerian identifier catalogue distinguishes six measured EntityTypes from uncovered categories | OK | `identifier-coverage.json`, `nigerian-identifiers.md`, `test_identifier_coverage.py`: covered requires a current detector and an existing metrics row. Issuer formats remain unverified; quality evidence is the synthetic, project-authored full-mode evaluation in metrics.txt, not lite-only coverage. No new detector or official format assurance. |
 | Quality numbers | OK, with qualifier | 220-sentence **synthetic, project-authored** set. Structured types 100% there (template-like); PERSON recall 96.9% [93.5, 98.6], **PERSON precision 61.9%** (over-redaction). Not independent evidence |
 | ONNX int8 | OK, opt-in | PERSON recall 94.9% on the same set; modest speed gain |

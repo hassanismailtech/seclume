@@ -59,7 +59,7 @@ class Record:
 
 def environment() -> dict:
     env = {key: value for key, value in os.environ.items() if not key.startswith(("AEGIS_", "UPSTREAM_", "PLAYGROUND_", "NER_", "OPENAI_", "ANTHROPIC_"))}
-    env.update(PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1", NER_ENABLED="true", NER_RUNTIME="torch", NER_TIMEOUT_MS="10000", NER_MODEL="urchade/gliner_small-v2.1", UPSTREAM_BASE_URL="http://mock-upstream:9000/v1", UPSTREAM_API_KEY="", UPSTREAM_MODEL_OVERRIDE="", AEGIS_DEMO_TOKEN="", AEGIS_TICKET_SECRET="", OPENAI_API_KEY="sk-synthetic-local-verification", CORS_ORIGINS="http://127.0.0.1:3001", PLAYGROUND_ENABLED="false", AEGIS_URL="http://127.0.0.1:8000")
+    env.update(PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1", OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", NER_ENABLED="true", NER_RUNTIME="torch", NER_TIMEOUT_MS="10000", NER_MODEL="urchade/gliner_small-v2.1", UPSTREAM_BASE_URL="http://mock-upstream:9000/v1", UPSTREAM_API_KEY="", UPSTREAM_MODEL_OVERRIDE="", AEGIS_DEMO_TOKEN="", AEGIS_TICKET_SECRET="", OPENAI_API_KEY="sk-synthetic-local-verification", CORS_ORIGINS="http://127.0.0.1:3001", PLAYGROUND_ENABLED="false", AEGIS_URL="http://127.0.0.1:8000", REDIS_URL="redis://127.0.0.1:6379/0")
     return env
 
 
@@ -92,7 +92,7 @@ def main() -> int:
     workspace = tempfile.TemporaryDirectory(prefix="seclume-verify-")
     record.write(f"# Local verification run\n\nUTC: {now.isoformat()}\n\nStatus is recorded in the final summary. Measurements are local, synthetic and project-authored; they are not independent evaluation or production capacity. HTTP latency runs inside the containerised Proxy; the Scrubber benchmark/evaluation use the host Python environment.\n")
     try:
-        record.write("## Environment\n\n```json\n" + json.dumps(hardware(), indent=2) + "\n```")
+        record.write("## Environment\n\nHost and development-container OMP_NUM_THREADS=2 and MKL_NUM_THREADS=2. NER runtime=torch, enabled=true, timeout=10000 ms.\n\n```json\n" + json.dumps(hardware(), indent=2) + "\n```")
         commit = record.run("Source commit", ["git", "rev-parse", "HEAD"], env, metadata=True).strip()
         dirty = subprocess.run(["git", "status", "--porcelain", "--", ".", ":!docs/run-records"], cwd=ROOT, capture_output=True, check=True).stdout
         record.write(f"\nDirty checkout excluding run records: {bool(dirty)}.")
@@ -117,7 +117,7 @@ def main() -> int:
             shutil.copyfile(source, target)
         context = str(temporary / "backend")
         build_override = temporary / "build.json"
-        build_override.write_text(json.dumps({"services": {key: {"build": {"context": context}} for key in ("aegis", "mock-upstream")}}))
+        build_override.write_text(json.dumps({"services": {key: {"build": {"context": context}, "environment": {"OMP_NUM_THREADS": "2", "MKL_NUM_THREADS": "2"}} for key in ("aegis", "mock-upstream")}}))
         normal += ["-f", str(build_override)]
         cleanup.append(normal)
         record.run("Development Compose configuration", normal + ["config", "--quiet"], env)
@@ -125,7 +125,7 @@ def main() -> int:
         for name, script in (("Scrubber layer benchmark", "bench_scrub.py"), ("Held-out evaluation", "eval_heldout.py"), ("HTTP Proxy-to-mock benchmark (200 requests)", "bench_http.py")):
             record.run(name, [sys.executable, str(ROOT / "backend/scripts" / script)], env, metadata=True)
         record.run("Synthetic demo agent (transcripts discarded)", [sys.executable, str(ROOT / "demo/agent.py")], env)
-        record.run("Stop development stack", normal + ["down", "--volumes", "--remove-orphans"], env)
+        record.run("Stop development stack", normal + ["down", "--volumes", "--remove-orphans"], env, timeout=120)
         env.update(NER_ENABLED="false", SECLUME_IMAGE="aegis:verify-" + commit[:12] + "-lite")
         caddy = temporary / "Caddyfile"
         shutil.copyfile(ROOT / "deploy/Caddyfile", caddy)
@@ -156,7 +156,7 @@ def main() -> int:
         record.run("Seven ingress smoke checks", [shell, str(ROOT / "scripts/smoke_playground.sh"), "http://127.0.0.1:8080", env["CORS_ORIGINS"]], env, metadata=True, timeout=180)
         # Cleanup must run while the temporary Compose/config files still exist.
         for compose in reversed(cleanup):
-            record.run("Compose cleanup", compose + ["down", "--volumes", "--remove-orphans"], env)
+            record.run("Compose cleanup", compose + ["down", "--volumes", "--remove-orphans"], env, timeout=120)
         cleanup.clear()
         success = True
     except (CheckFailed, OSError, subprocess.SubprocessError, ValueError):
@@ -164,7 +164,7 @@ def main() -> int:
     finally:
         for compose in reversed(cleanup):
             try:
-                record.run("Fallback Compose cleanup", compose + ["down", "--volumes", "--remove-orphans"], env)
+                record.run("Fallback Compose cleanup", compose + ["down", "--volumes", "--remove-orphans"], env, timeout=120)
             except CheckFailed:
                 success = False
         workspace.cleanup()
