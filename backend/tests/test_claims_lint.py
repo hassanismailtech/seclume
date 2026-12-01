@@ -115,3 +115,38 @@ def test_unreadable_source_fails_closed(tmp_path: Path, capsys: pytest.CaptureFi
 def test_missing_source_root_fails_closed(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
     assert claims_lint.main(tmp_path) == 2
     assert capsys.readouterr().err == "Claims lint error: source files unreadable.\n"
+
+
+@pytest.mark.parametrize("copy", ["p50 2.3 ms", "p95=8ms", "p99: 0.1 s", "p50 under 5 milliseconds", "p50 about 350 to 440 ms", "0.4 ms p50", "latency 2 ms", "overhead: 3 milliseconds"])
+def test_performance_numbers_require_a_real_adjacent_record(tmp_path: Path, copy: str) -> None:
+    write(tmp_path, "README.md", copy)
+    assert [finding.rule for finding in claims_lint.scan(tmp_path)] == ["performance_run_record"]
+    write(tmp_path, "README.md", copy + " [record](docs/run-records/missing.md)")
+    assert [finding.rule for finding in claims_lint.scan(tmp_path)] == ["performance_run_record"]
+    write(tmp_path, "docs/run-records/measured.md", "# Recorded run\n\np50 2.3 ms")
+    write(tmp_path, "README.md", copy + " [record](docs/run-records/measured.md)")
+    assert claims_lint.scan(tmp_path) == []
+
+
+def test_unrelated_source_reference_does_not_cover_a_measurement(tmp_path: Path) -> None:
+    write(tmp_path, "docs/run-records/measured.md", "# Recorded run")
+    write(tmp_path, "website/components/Example.tsx", 'const benchmarkSource = `${GITHUB_URL}/blob/main/docs/run-records/measured.md`;\n["p50 2.3 ms", otherSource];')
+    assert [finding.rule for finding in claims_lint.scan(tmp_path)] == ["performance_run_record"]
+    write(tmp_path, "website/components/Example.tsx", 'const benchmarkSource = `${GITHUB_URL}/blob/main/docs/run-records/measured.md`;\n["p50 2.3 ms", benchmarkSource];')
+    assert claims_lint.scan(tmp_path) == []
+
+
+def test_allow_marker_cannot_waive_performance_evidence(tmp_path: Path) -> None:
+    write(tmp_path, "README.md", "p50 2.3 ms <!-- claims-lint: allow -->")
+    assert [finding.rule for finding in claims_lint.scan(tmp_path)] == ["performance_run_record"]
+
+
+def test_archived_budget_is_not_a_measured_claim(tmp_path: Path) -> None:
+    write(tmp_path, "docs/PRD.md", "Budget: p95 under 5 ms.")
+    assert claims_lint.scan(tmp_path) == []
+
+
+def test_empty_record_is_not_evidence(tmp_path: Path) -> None:
+    write(tmp_path, "docs/run-records/empty.md", "")
+    write(tmp_path, "README.md", "p50 2.3 ms [record](docs/run-records/empty.md)")
+    assert [finding.rule for finding in claims_lint.scan(tmp_path)] == ["performance_run_record"]
