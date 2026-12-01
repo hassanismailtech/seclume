@@ -2,6 +2,14 @@
 
 ## ASSUMPTIONS
 
+
+### Six-hour delivery: identifier catalogue (2026-12-01)
+
+- The maintainer adopted SIX_DAY_PLAN.md, shortened the target to six hours, authorized merging green changes/deployment, and selected GCP project seclume with implementation choices delegated to repository guidance. Dated exam freeze instructions are superseded by the explicit merge/deploy reply. Keep the private plan out of Git; no detector, dependency, compatibility-identifier, PRD or LICENSE changes.
+- Prepare a 25-category catalogue on codex/six-hour-identifiers from origin/main 1be4c9f. Six current EntityTypes are covered because detector code and measured rows exist; the other categories remain not covered/not measured. All issuer specifications stay unverified with blank official source/date fields. Do not repeat speculative issuer lengths as validated formats. Explain the explicit-label NUBAN checksum bypass, phone regex limits, full-model versus lite evidence, and incidental matching of unsupported categories.
+- docs/index.md supplies the missing Markdown documentation index. Metrics values and confidence intervals are copied from docs/metrics.txt; the new tests enforce correspondence and evidence links. The quality catalogue does not introduce performance claims or new fixture text.
+- Local verification: uv run --directory backend pytest -q tests/test_identifier_coverage.py: 3 passed in 0.14s. Claims lint passed; git diff --check passed. Full integration remains a separate CI gate before merge.
+
 ### Homepage rendering repair (2026-11-24)
 
 - The user reported corrupted text in the homepage flow block and authorized an immediate fix plus a scan for similar errors. Use `codex/fix-site-encoding` from clean origin/main `e7ac2e5` (merged XQ2). This is a rendering/encoding repair, with no product-claim, protocol-identifier, dependency, backend, deployment, PRD or LICENSE change.

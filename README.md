@@ -160,6 +160,8 @@ The local development stack is not the public hosting configuration. Follow the 
 
 ## Operating guides
 
+- [Nigerian identifier catalogue](docs/nigerian-identifiers.md): measured detector coverage and unverified issuer-format research.
+
 - [Review in ten minutes](docs/review-in-10-minutes.md): playground, three test commands, threat model, limits and safe review probes.
 - [Local quickstart](docs/quickstart.md): Compose, a synthetic chat-client check, dashboard inspection and cleanup.
 - [Configuration](docs/configuration.md): complete Python defaults, working-directory behavior, Compose overrides and public browser settings.
