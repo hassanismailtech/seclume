@@ -2,6 +2,16 @@
 
 ## ASSUMPTIONS
 
+### Six-hour delivery: responsive polish (2026-12-01)
+
+- Final composition follow-up: render deployment choices as a wrapping semantic list instead of a repeated icon-card row. The unfiltered inspection before this adjustment measured body text at 16px and removed the small-text/contrast findings (five style FAIL, four WARN remained, including explicit-brief exceptions). Final local lint/tests/build passed again: 49 tests, 6371.5736 ms, 72/72 generated pages. Retain raw inspection results and identify any explicit allowances separately.
+
+- Apply E to the existing landing/playground/marketing components: larger captions and footer text, two footer columns on phones, token-based evidence-table headings/dividers, readable entity chips and standalone targets of at least 44px. The first browser check found two 20px-high playground fallback links; enlarge both and the related-page links. Add the missing import os to the existing SDK snippet without changing its API configuration or compatibility identifiers.
+- Add an opt-in Node/Chrome check using built-ins and an isolated temporary browser profile, with no browser package/download. It checks HTTP 200/main content, document overflow, standalone targets, table-heading contrast and illustrated Upstream safety across four pages at five requested widths. Inline prose links are explicitly excluded from the standalone-target measurement. This does not replace comprehensive accessibility or physical-phone testing.
+- Validation before commit: 49 website tests passed (9586.2717 ms), lint exited 0 and production build generated 72/72 pages. After fixing the fallback links, all 20 browser page/width combinations printed PASS. The component/data/CSS budget remains below 8 KB. A separate final visual/keyboard/reduced-motion and production check is still required; a physical phone is unavailable to this operator.
+- The design inspector after D reported seven style FAIL and six WARN. Its low-contrast table headings and small readable text were actionable and addressed here. The explicit brief's violet entity role, quiet outlined cards, CSS/SVG illustration and reduced-motion static view take precedence over generic photo/video and palette preferences. Do not relabel the unfiltered inspector report as a pass.
+
+
 ### Six-hour delivery: HeroFlow (2026-12-01)
 
 - Implement D on codex/six-hour-hero-flow using the existing p01 synthetic fixture, CSS/SVG and the six entity roles. The explicitly requested fixed illustration may show its synthetic originals inside the app/private Proxy panels; the illustrated Upstream contains Placeholders only. It is labelled as a simulation with no model call and is distinct from the public scrub-only API. No user text, network call, storage, dependency or compatibility identifier is added to the illustration.

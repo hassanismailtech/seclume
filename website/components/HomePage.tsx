@@ -191,7 +191,7 @@ export default function HomePage() {
             <p className="mt-4 max-w-md leading-7 text-foreground">Works with the official OpenAI SDK and Anthropic SDK, including streaming and tool calls.</p><div className="mt-6"><CopyComposeCommand /></div>
           </div>
           <div className="overflow-x-auto rounded-xl bg-background p-5 border border-border sm:p-7">
-            <pre className="font-mono text-sm leading-7 text-foreground"><code><span className="text-foreground">from</span> openai <span className="text-foreground">import</span> OpenAI{"\n"}client = OpenAI({"\n"}    base_url=<span className="text-foreground">{`"http://127.0.0.1:8000/v1"`}</span>,   <span className="text-muted-foreground"># was https://api.openai.com/v1</span>{"\n"}    api_key=os.environ[<span className="text-foreground">{`"OPENAI_API_KEY"`}</span>],{"\n"})</code></pre>
+            <pre className="font-mono text-sm leading-7 text-foreground"><code><span className="text-foreground">import</span> os{"\n"}<span className="text-foreground">from</span> openai <span className="text-foreground">import</span> OpenAI{"\n"}client = OpenAI({"\n"}    base_url=<span className="text-foreground">{`"http://127.0.0.1:8000/v1"`}</span>,   <span className="text-muted-foreground"># was https://api.openai.com/v1</span>{"\n"}    api_key=os.environ[<span className="text-foreground">{`"OPENAI_API_KEY"`}</span>],{"\n"})</code></pre>
           </div>
         </div>
       </section>
@@ -202,7 +202,7 @@ export default function HomePage() {
           <div className="mt-7 rounded-xl bg-card border border-border">
             <Table>
               <TableHeader><TableRow><TableHead>Measure</TableHead><TableHead>Result</TableHead><TableHead>Source</TableHead></TableRow></TableHeader>
-              <TableBody>{evidence.map(([measure, result, source, label]) => <TableRow key={measure}><TableCell className="font-medium text-foreground">{measure}</TableCell><TableCell className="font-sans tabular-nums text-foreground">{result}</TableCell><TableCell className="font-sans text-xs text-primary"><a href={source} className="hover:underline">{label}</a></TableCell></TableRow>)}</TableBody>
+              <TableBody>{evidence.map(([measure, result, source, label]) => <TableRow key={measure}><TableCell className="font-medium text-foreground">{measure}</TableCell><TableCell className="font-sans tabular-nums text-foreground">{result}</TableCell><TableCell className="font-sans text-sm text-primary"><a href={source} className="hover:underline">{label}</a></TableCell></TableRow>)}</TableBody>
             </Table>
           </div>
           <p className="mt-5 max-w-3xl text-sm leading-6 text-muted-foreground">Latency record: 2026-10-28, Windows demo laptop, 14.9 GB RAM; CPU model not recorded. Each prompt was measured over 100 runs, with the model cache bypassed. These are layer timings, not end-to-end request latency. The long-prompt model timings exceed the default two-second request budget; those requests can be blocked with HTTP 503. Measure on your own hardware.</p>
@@ -219,7 +219,7 @@ export default function HomePage() {
               "The Wire Tap records post-scrub requests for internal review.",
               "Session Map state is temporary Redis state; existing audit metadata is persisted separately.",
               "A live dashboard of counts, timings and post-scrub payloads. It never shows pre-scrub text.",
-            ].map((item) => <div key={item} className="flex gap-3 bg-card p-5 text-sm leading-6 text-foreground"><Check className="mt-0.5 size-4 shrink-0 text-success" />{item}</div>)}
+            ].map((item) => <div key={item} className="flex gap-3 bg-card p-5 text-base leading-6 text-foreground"><Check className="mt-0.5 size-4 shrink-0 text-success" />{item}</div>)}
           </div>
         </div>
       </section>
@@ -227,9 +227,9 @@ export default function HomePage() {
       <section id="deploy" className="px-4 py-20 sm:px-6 lg:py-28">
         <div className="mx-auto max-w-[1120px]">
           <h2 className="section-title">Deploy inside your network</h2>
-          <div className="mt-7 flex flex-col gap-4 md:flex-row">
-            {deploymentOptions.map(({ icon: Icon, label }) => <div key={label} className="flex flex-1 items-center gap-3 rounded-xl bg-card p-5 text-foreground border border-border"><Icon className="size-5 text-primary" />{label}</div>)}
-          </div>
+          <ul className="mt-7 flex flex-col gap-4 md:flex-row md:flex-wrap md:gap-x-10">
+            {deploymentOptions.map(({ icon: Icon, label }) => <li key={label} className="flex items-center gap-3 text-foreground"><Icon className="size-5 shrink-0 text-primary" />{label}</li>)}
+          </ul>
           <p className="mt-5 text-muted-foreground">Runs in your VPC or on-prem. Telemetry is self-hosted; the synthetic playground emits no Telemetry Events.</p>
         </div>
       </section>
@@ -243,7 +243,7 @@ export default function HomePage() {
               "Names are detected by a model, so recall is not 100%. Structured IDs are rule-detected.",
               "It does not protect against the upstream provider's own retention. Check your provider terms.",
               "Streaming holds back incomplete Placeholders; it does not wait for the whole reply.",
-            ].map((item) => <div key={item} className="flex gap-3 text-sm leading-6 text-muted-foreground"><X className="mt-0.5 size-4 shrink-0" />{item}</div>)}
+            ].map((item) => <div key={item} className="flex gap-3 text-base leading-6 text-muted-foreground"><X className="mt-0.5 size-4 shrink-0" />{item}</div>)}
           </div>
         </div>
       </section>
