@@ -206,7 +206,7 @@ export default function HomePage() {
             </Table>
           </div>
           <p className="mt-5 max-w-3xl text-sm leading-6 text-muted-foreground">Latency record: 2026-10-28, Windows demo laptop, 14.9 GB RAM; CPU model not recorded. Each prompt was measured over 100 runs, with the model cache bypassed. These are layer timings, not end-to-end request latency. The long-prompt model timings exceed the default two-second request budget; those requests can be blocked with HTTP 503. Measure on your own hardware.</p>
-          <p className="mt-5 max-w-3xl text-sm leading-6 text-muted-foreground">Results come from our synthetic, project-authored sets, not an independent audit. Deliberate evasion (leetspeak, spelled-out digits) is a known limitation. <Link href="/trust/methodology" className="text-primary underline-offset-4 hover:underline">Read the methodology.</Link></p>
+          <p className="mt-5 max-w-3xl text-sm leading-6 text-muted-foreground">Results come from our synthetic, project-authored sets, not an independent audit. Deliberate evasion (leetspeak, spelled-out digits) is a known limitation. <Link href="/trust/methodology" className="text-primary underline underline-offset-4">Read the methodology.</Link></p>
         </div>
       </section>
 
