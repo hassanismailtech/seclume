@@ -166,3 +166,10 @@ button, [data-slot="button"] { min-height: 44px; min-width: 44px; }
 footer a { display: inline-flex; align-items: center; min-height: 44px; }
 
 a:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+
+.hero-intro { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); align-items: end; gap: 64px; }
+.hero-intro .hero-title { margin: 0; }
+.hero-wire-example { margin-top: 16px; font-size: 13px; color: var(--muted-foreground); }
+.hero-wire-example summary { min-height: 44px; padding-block: 12px; cursor: pointer; }
+.hero-section::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 90% 20%,color-mix(in srgb,var(--primary) 6%,transparent),transparent 65%),radial-gradient(ellipse at 15% 80%,color-mix(in srgb,var(--ai) 4%,transparent),transparent 60%); }
+@media (max-width: 1023px) { .hero-intro { grid-template-columns: minmax(0,1fr); gap: 24px; } }

@@ -46,6 +46,11 @@ test("built website uses configured origins and contacts across public routes", 
     assert.ok(ogTitle && ogTitle[1].includes(PRODUCT_NAME), `product Open Graph title ${path}`);
     assert.ok(html.includes(`<meta property="og:site_name" content="${PRODUCT_NAME}"`), path);
     if (path === "/") {
+      const model = html.match(/<section\b[^>]*data-flow-panel="model"[\s\S]*?<\/section>/)?.[0];
+      assert.ok(model?.includes("[[PERSON_1]]"), "illustrated model uses Placeholders");
+      for (const original of ["Chinedu Okafor", "0803 123 4567", "22334455667"]) assert.equal(model.includes(original), false);
+      assert.ok(html.includes('aria-label="Pause simulation"'));
+      assert.ok(html.includes("Fixed synthetic illustration; no model call."));
       const flow = html.match(/<figure\b[^>]*aria-label="Request and response flow"[\s\S]*?<\/figure>/)?.[0];
       assert.ok(flow?.includes("<ol"), "ordered request/response flow");
       for (const label of ["Agent", BRAND_NAME, "Scrubber", "Session Map", "Wire Tap", "Upstream", "Reinjector", "Request with identifiers", "Reply with Placeholders"]) assert.ok(flow.includes(label), label);

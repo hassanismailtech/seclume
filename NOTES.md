@@ -2,6 +2,14 @@
 
 ## ASSUMPTIONS
 
+### Six-hour delivery: HeroFlow (2026-12-01)
+
+- Implement D on codex/six-hour-hero-flow using the existing p01 synthetic fixture, CSS/SVG and the six entity roles. The explicitly requested fixed illustration may show its synthetic originals inside the app/private Proxy panels; the illustrated Upstream contains Placeholders only. It is labelled as a simulation with no model call and is distinct from the public scrub-only API. No user text, network call, storage, dependency or compatibility identifier is added to the illustration.
+- Use a nine-second loop, keyboard-operable pause/play, an aria-hidden decorative diagram with adjacent text, and a static three-panel reduced-motion view without a redundant animation control. The combined LF-normalized component, data and stylesheet size is 7,996 bytes. Place the compact version below the playground result and apply the same categorical roles to its actual Placeholder output. Preserve the existing Wire Tap example in a disclosure.
+- Local validation: 49 website tests passed (1,412.9245 ms); lint exited 0; production build generated 72/72 pages; claims lint passed. The built-page test passed and checked UTF-8 rendering on all 65 sitemap pages (15,566.9699 ms). Browser checks at 360/390/768/1024/1280 found no horizontal overflow or originals in the illustrated Upstream. Maximum observed whole-page CLS was 0.000125; the other four widths measured 0. Keyboard pause froze all 13 CSS animations, play resumed them, and reduced motion had no animations. The compact diagram rendered without overflow. Reviewed light/dark desktop and phone screenshots.
+- The first browser interaction attempt inherited Windows reduced motion and lacked browser focus; explicit no-preference media emulation and Page.bringToFront were needed to test the animated keyboard path. The final static-mode check separately preserves reduced motion. This is browser emulation, not a physical-phone test.
+
+
 
 ### Six-hour delivery: theme and contrast (2026-12-01)
 
