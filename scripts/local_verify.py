@@ -90,9 +90,9 @@ def main() -> int:
     cleanup: list[list[str]] = []
     success = False
     workspace = tempfile.TemporaryDirectory(prefix="seclume-verify-")
-    record.write(f"# Local verification run\n\nUTC: {now.isoformat()}\n\nStatus is recorded in the final summary. Measurements are local, synthetic and project-authored; they are not independent evaluation or production capacity. HTTP latency runs inside the containerised Proxy; the Scrubber benchmark/evaluation use the host Python environment.\n")
+    record.write(f"# Local verification run\n\nUTC: {now.isoformat()}\n\nStatus is recorded in the final summary. Measurements are local, synthetic and project-authored; they are not independent evaluation or production capacity. HTTP requests originate on the host and traverse the containerised Proxy; the Scrubber benchmark/evaluation use the host Python environment.\n")
     try:
-        record.write("## Environment\n\nHost and development-container OMP_NUM_THREADS=2 and MKL_NUM_THREADS=2. NER runtime=torch, enabled=true, timeout=10000 ms.\n\n```json\n" + json.dumps(hardware(), indent=2) + "\n```")
+        record.write("## Environment\n\nHost and development-container OMP_NUM_THREADS=2 and MKL_NUM_THREADS=2. Existing torch warm-up overrides its intra-op thread count to min(4, os.cpu_count()); these variables are not a two-thread torch cap. NER runtime=torch, enabled=true, timeout=10000 ms.\n\n```json\n" + json.dumps(hardware(), indent=2) + "\n```")
         commit = record.run("Source commit", ["git", "rev-parse", "HEAD"], env, metadata=True).strip()
         dirty = subprocess.run(["git", "status", "--porcelain", "--", ".", ":!docs/run-records"], cwd=ROOT, capture_output=True, check=True).stdout
         record.write(f"\nDirty checkout excluding run records: {bool(dirty)}.")
@@ -118,6 +118,9 @@ def main() -> int:
         context = str(temporary / "backend")
         build_override = temporary / "build.json"
         build_override.write_text(json.dumps({"services": {key: {"build": {"context": context}, "environment": {"OMP_NUM_THREADS": "2", "MKL_NUM_THREADS": "2"}} for key in ("aegis", "mock-upstream")}}))
+        override_data = json.loads(build_override.read_text())
+        override_data["services"]["aegis"]["environment"].update({key: env[key] for key in ("NER_RUNTIME", "NER_MODEL", "NER_TIMEOUT_MS")})
+        build_override.write_text(json.dumps(override_data))
         normal += ["-f", str(build_override)]
         cleanup.append(normal)
         record.run("Development Compose configuration", normal + ["config", "--quiet"], env)

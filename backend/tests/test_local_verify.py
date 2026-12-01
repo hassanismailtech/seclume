@@ -1,6 +1,7 @@
 """Maintainer harness records failures safely and cleans up before config removal."""
 
 import importlib.util
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -42,6 +43,10 @@ def test_build_failure_cleans_up_while_temporary_config_still_exists(tmp_path: P
         if name == "Source commit":
             return "f" * 40
         if name == "Build and wait for development health":
+            override = json.loads(Path(args[args.index("-f", args.index("-f") + 1) + 1]).read_text())
+            configured = override["services"]["aegis"]["environment"]
+            assert configured["NER_TIMEOUT_MS"] == env["NER_TIMEOUT_MS"] == "10000"
+            assert configured["NER_RUNTIME"] == "torch"
             raise verify.CheckFailed(name)
         if name == "Fallback Compose cleanup":
             configs = [Path(args[index + 1]) for index, value in enumerate(args) if value == "-f"]

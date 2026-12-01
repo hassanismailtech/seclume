@@ -2,6 +2,14 @@
 
 ## ASSUMPTIONS
 
+### Six-hour delivery: HeroFlow (2026-12-01)
+
+- Implement D on codex/six-hour-hero-flow using the existing p01 synthetic fixture, CSS/SVG and the six entity roles. The explicitly requested fixed illustration may show its synthetic originals inside the app/private Proxy panels; the illustrated Upstream contains Placeholders only. It is labelled as a simulation with no model call and is distinct from the public scrub-only API. No user text, network call, storage, dependency or compatibility identifier is added to the illustration.
+- Use a nine-second loop, keyboard-operable pause/play, an aria-hidden decorative diagram with adjacent text, and a static three-panel reduced-motion view without a redundant animation control. The combined LF-normalized component, data and stylesheet size is 7,996 bytes. Place the compact version below the playground result and apply the same categorical roles to its actual Placeholder output. Preserve the existing Wire Tap example in a disclosure.
+- Local validation: 49 website tests passed (1,412.9245 ms); lint exited 0; production build generated 72/72 pages; claims lint passed. The built-page test passed and checked UTF-8 rendering on all 65 sitemap pages (15,566.9699 ms). Browser checks at 360/390/768/1024/1280 found no horizontal overflow or originals in the illustrated Upstream. Maximum observed whole-page CLS was 0.000125; the other four widths measured 0. Keyboard pause froze all 13 CSS animations, play resumed them, and reduced motion had no animations. The compact diagram rendered without overflow. Reviewed light/dark desktop and phone screenshots.
+- The first browser interaction attempt inherited Windows reduced motion and lacked browser focus; explicit no-preference media emulation and Page.bringToFront were needed to test the animated keyboard path. The final static-mode check separately preserves reduced motion. This is browser emulation, not a physical-phone test.
+
+
 
 ### Six-hour delivery: theme and contrast (2026-12-01)
 
@@ -617,3 +625,9 @@
 - Caddy's reviewed systemd drop-in supplies a root-readable hostname environment file, removes the packaged environment dump/reload command, and keeps the restrictive repository ingress/logging configuration. DNS, TLSv1.3 certificate/hostname validation, service/Redis readiness and externally blocked private ports were observed. The external smoke script passed all seven checks twice. The production Chrome journey returned ready, six Placeholders, six entity rows and no horizontal overflow.
 - Configure the production website project's public API URL in Vercel, build a fresh production deployment from the reviewed source, and verify its real domain in a browser. No secret is placed in browser configuration. Subsequent website-only merges may deploy separately from the pinned API image.
 - Created a one-minute HTTPS health monitor from three regions with status/certificate checks. Notification delivery, outage/recovery exercise and production rollback are separate unverified gates. No spending-cap or budget-alert claim is made. Historical release/predeploy documents remain dated evidence rather than being relabelled fully verified.
+### Six-hour delivery: verification rerun correction (2026-12-01)
+
+- Retain the first complete harness attempt as FAIL: development health, Scrubber benchmark and held-out evaluation exited 0, HTTP benchmark exited 1, fallback cleanup exited 0. The raw child diagnostic was intentionally discarded. No complete verification success is claimed from this record.
+- Inspection found that the temporary Compose override omitted NER_TIMEOUT_MS, NER_RUNTIME and NER_MODEL. Forward the harness settings explicitly and test the generated container override before rerunning. The omission is confirmed; attributing the HTTP failure to it remains unproven. No production runtime default changes.
+- Correct the earlier thread-cap assumption: existing warm-up calls torch.set_num_threads(min(4, os.cpu_count())), overriding the OMP/MKL environment suggestion. The harness records that fact; neither old measurements nor production code are rewritten. HTTP requests originate on the host, through the containerised Proxy.
+- Focused benchmark/harness checks: 14 passed in 3.75s. Preserve the failed record unchanged and create a new record for the rerun.
