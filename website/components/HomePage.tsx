@@ -227,9 +227,9 @@ export default function HomePage() {
       <section id="deploy" className="px-4 py-20 sm:px-6 lg:py-28">
         <div className="mx-auto max-w-[1120px]">
           <h2 className="section-title">Deploy inside your network</h2>
-          <div className="mt-7 flex flex-col gap-4 md:flex-row">
-            {deploymentOptions.map(({ icon: Icon, label }) => <div key={label} className="flex flex-1 items-center gap-3 rounded-xl bg-card p-5 text-foreground border border-border"><Icon className="size-5 text-primary" />{label}</div>)}
-          </div>
+          <ul className="mt-7 flex flex-col gap-4 md:flex-row md:flex-wrap md:gap-x-10">
+            {deploymentOptions.map(({ icon: Icon, label }) => <li key={label} className="flex items-center gap-3 text-foreground"><Icon className="size-5 shrink-0 text-primary" />{label}</li>)}
+          </ul>
           <p className="mt-5 text-muted-foreground">Runs in your VPC or on-prem. Telemetry is self-hosted; the synthetic playground emits no Telemetry Events.</p>
         </div>
       </section>
