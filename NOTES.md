@@ -609,3 +609,10 @@
 - Trust framework pages remain claim-safe primers; footer columns follow WEBSITE plan (Product / Community / Support / Company).
 - Docs target: Docusaurus `docs-site/` on `docs.<domain>`; Playground = no-login synthetic scrub API.
 - `GITHUB_URL` / Status URL placeholders in `nav.json` are build-time substitutions.
+
+### Six-hour delivery: verification rerun correction (2026-12-01)
+
+- Retain the first complete harness attempt as FAIL: development health, Scrubber benchmark and held-out evaluation exited 0, HTTP benchmark exited 1, fallback cleanup exited 0. The raw child diagnostic was intentionally discarded. No complete verification success is claimed from this record.
+- Inspection found that the temporary Compose override omitted NER_TIMEOUT_MS, NER_RUNTIME and NER_MODEL. Forward the harness settings explicitly and test the generated container override before rerunning. The omission is confirmed; attributing the HTTP failure to it remains unproven. No production runtime default changes.
+- Correct the earlier thread-cap assumption: existing warm-up calls torch.set_num_threads(min(4, os.cpu_count())), overriding the OMP/MKL environment suggestion. The harness records that fact; neither old measurements nor production code are rewritten. HTTP requests originate on the host, through the containerised Proxy.
+- Focused benchmark/harness checks: 14 passed in 3.75s. Preserve the failed record unchanged and create a new record for the rerun.
