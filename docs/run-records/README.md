@@ -1,0 +1,25 @@
+# Verification run records
+
+Every published performance number must cite a run record identifying the source revision, hardware, execution mode and actual command result. A benchmark is local evidence, not a production capacity claim. Quality evidence in metrics.txt remains the synthetic, project-authored evaluation; never relabel a lite-mode run as full-model accuracy.
+
+From a clean checkout, start Docker Desktop (Linux containers) and run one of these from the repository root:
+
+```powershell
+.\scripts\local_verify.ps1
+```
+
+```sh
+sh scripts/local_verify.sh
+```
+
+Prerequisites: Git, uv with the project's Python environment, Docker Engine/Compose, a POSIX shell and curl 8.4 or newer. Windows can use the shell bundled with Git for Windows. Downloads include both application images, model weights and the official Caddy test image; allow adequate disk space and time. No Python/npm dependency is added.
+
+Ports 6379, 8000, 9000 and 8080 on loopback must be free. The harness refuses occupied ports rather than stopping an unrelated service. It uses uniquely named Compose projects, forces the mock Upstream with synthetic credentials, waits for health, benchmarks the Scrubber, runs held-out evaluation, measures 200 Proxy HTTP requests, and runs the existing synthetic agent with its verbose transcript discarded. Layer measurements run in host Python; HTTP measurements run through the containerised Proxy. Both host hardware and Docker VM resources are recorded.
+
+The development stack is stopped before the isolated lite playground starts. A temporary Caddy sidecar shares the playground Proxy's network namespace, uses the repository Caddyfile unchanged, and publishes only an additional loopback ingress port. All seven smoke checks run through that ingress, including the quota and forged-forwarding checks. This local ingress result does not establish public DNS/TLS or external availability.
+
+Only tracked backend working-tree files enter the build context; untracked model exports, local environment files and audit databases are excluded. A source commit and dirty state (excluding run records) are recorded. Prefer a clean source checkout for shareable evidence. Nothing is sent to a real Upstream provider.
+
+Each run exclusively creates a new dated hostname/time/random-suffix Markdown file. An existing record is never overwritten. Any failed check returns nonzero and the record remains marked FAIL. Child build/error output and request/response transcripts are discarded; the record includes command-stage exit results, safe benchmark/evaluation output and a final summary. Cleanup runs on both success and failure, before temporary configuration is removed, and removes only that run's projects and volumes. A cleanup failure also fails the run. A forcibly terminated process or machine shutdown can prevent cleanup; inspect the recorded project prefix before manually removing leftovers.
+
+Review the generated record, commit it on a task branch and open a PR. Cite the exact record beside any performance table or sentence. Never substitute an unexecuted harness, CI runner timing, or historical note for a new laptop measurement. Keep failed records and label reruns; do not cherry-pick a passing subset as a complete run.

@@ -1,0 +1,77 @@
+"""Maintainer harness records failures safely and cleans up before config removal."""
+
+import importlib.util
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+spec = importlib.util.spec_from_file_location("local_verify", Path(__file__).resolve().parents[2] / "scripts/local_verify.py")
+verify = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(verify)
+
+
+def test_record_does_not_overwrite_existing_evidence(tmp_path: Path) -> None:
+    path = tmp_path / "record.md"
+    path.write_text("previous evidence")
+    with pytest.raises(FileExistsError):
+        verify.Record(path)
+    assert path.read_text() == "previous evidence"
+
+
+@pytest.mark.parametrize(("metadata", "exit_code"), [(False, 0), (False, 7), (True, 7)])
+def test_child_transcripts_and_errors_are_never_retained(tmp_path: Path, metadata: bool, exit_code: int, capsys: pytest.CaptureFixture) -> None:
+    record = verify.Record(tmp_path / "record.md")
+    command = [sys.executable, "-c", f"import sys; print('private-fixture-input'); print('private-fixture-error',file=sys.stderr); sys.exit({exit_code})"]
+    if exit_code:
+        with pytest.raises(verify.CheckFailed):
+            record.run("safe-step", command, verify.environment(), metadata=metadata)
+    else:
+        assert record.run("safe-step", command, verify.environment()) == ""
+    record.close(exit_code == 0)
+    assert "private-fixture" not in (tmp_path / "record.md").read_text()
+    assert capsys.readouterr().out == ""
+
+
+def test_build_failure_cleans_up_while_temporary_config_still_exists(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    seen = []
+
+    def run(self, name, args, env, **kwargs):
+        if name == "Source commit":
+            return "f" * 40
+        if name == "Build and wait for development health":
+            raise verify.CheckFailed(name)
+        if name == "Fallback Compose cleanup":
+            configs = [Path(args[index + 1]) for index, value in enumerate(args) if value == "-f"]
+            assert all(path.is_file() for path in configs)
+            seen.append(name)
+        return ""
+
+    class UnusedPort:
+        def __enter__(self): return self
+        def __exit__(self, *args): pass
+        def settimeout(self, timeout): pass
+        def connect_ex(self, address): return 1
+
+    monkeypatch.setattr(verify.Record, "run", run)
+    monkeypatch.setattr(verify, "hardware", lambda: {"os": "test"})
+    monkeypatch.setattr(verify.subprocess, "run", lambda *args, **kwargs: SimpleNamespace(stdout=b"", returncode=0))
+    monkeypatch.setattr(verify.socket, "socket", UnusedPort)
+    monkeypatch.setattr(sys, "argv", ["local_verify", "--output-dir", str(tmp_path)])
+    assert verify.main() == 1
+    assert seen == ["Fallback Compose cleanup"]
+    assert "Overall: FAIL" in next(tmp_path.glob("*.md")).read_text()
+
+
+def test_provider_credentials_and_overrides_are_not_inherited(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("UPSTREAM_API_KEY", "private-fixture-key")
+    monkeypatch.setenv("UPSTREAM_BASE_URL", "https://provider.invalid/v1")
+    monkeypatch.setenv("AEGIS_KEYS_FILE", "/private-fixture-file")
+    monkeypatch.setenv("OPENAI_API_KEY", "private-fixture-key")
+    env = verify.environment()
+    assert env["UPSTREAM_API_KEY"] == ""
+    assert env["UPSTREAM_BASE_URL"] == "http://mock-upstream:9000/v1"
+    assert "AEGIS_KEYS_FILE" not in env
+    assert env["OPENAI_API_KEY"] == "sk-synthetic-local-verification"
