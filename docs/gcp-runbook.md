@@ -1,5 +1,7 @@
 # GCP playground runbook: first deployment
 
+The first authorized deployment was executed on 2026-12-01; see its [live deployment record](live-playground.md) for actual source, image and observed results. The steps below remain an operator guide; expected outputs and rollback instructions are not evidence of execution.
+
 Reviewed against the linked official documentation on 2026-11-23. This is an operator guide for an authorized **synthetic-only** playground deployment, not evidence of a running service or authorization to launch. Read the [deployment boundary](deployment.md), [predeploy report](predeploy-report.md) and [release gates](release-checklist.md) first.
 
 Only the standalone playground profile is used. Authentication is off in that profile; its public surface depends on the supplied restrictive Caddy configuration. The Proxy stays on host loopback, Redis has no published port, and playground requests emit no Telemetry Events or Upstream calls. Lite mode uses patterns and the Nigerian name gazetteer; GLiNER is unavailable. Existing storage/detection qualifications in the [limitations](limitations.md) still apply.
@@ -192,7 +194,7 @@ sudo docker image inspect --format '{{.Id}}' "$SECLUME_IMAGE"
 sudo docker image inspect --format '{{.Size}}' "$SECLUME_IMAGE"
 ```
 
-Record the actual image ID and size. These identify a local build, not a registry digest or reproducible-build claim. If the build fails, runs out of memory or fills the disk, stop and record that result; this guide has not measured an e2-small build. Check free space with `df -h` before retrying. Do not substitute the full model image or prune rollback images to hide a failure.
+Record the actual image ID and size. These identify a local build, not a registry digest or reproducible-build claim. If the build fails, runs out of memory or fills the disk, stop and record that result. The [first live record](live-playground.md) establishes one successful e2-small lite build, not general build capacity. Check free space with `df -h` before retrying. Do not substitute the full model image or prune rollback images to hide a failure.
 
 Start Redis and the Proxy, waiting for health. Never combine this file with the development Compose file.
 

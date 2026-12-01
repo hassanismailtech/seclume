@@ -1,6 +1,6 @@
-# Playground deployment preparation
+# Playground deployment and operation
 
-This is an unlaunched, synthetic-only profile. No host, domain, account, certificate, monitor or deployment is configured by adding these files. Release and web security gates in the [release checklist](release-checklist.md) remain open.
+The synthetic-only profile was deployed on 2026-12-01. The [live deployment record](live-playground.md) identifies its pinned source/image and actual DNS, TLS, browser and external smoke results. Configuration files alone do not establish a running service. Release and web security gates in the [release checklist](release-checklist.md) remain separate.
 
 ## Boundary and configuration
 
