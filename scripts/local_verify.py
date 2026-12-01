@@ -95,7 +95,14 @@ def main() -> int:
     record.write(f"# Local verification run\n\nUTC: {now.isoformat()}\n\nStatus is recorded in the final summary. Measurements are local, synthetic and project-authored; they are not independent evaluation or production capacity. HTTP requests originate on the host and traverse the containerised Proxy; the Scrubber benchmark/evaluation use the host Python environment.\n")
     record.write(f"Compose projects: {identity} and {identity}-playground. Local full-model startup grace=300s; health wait bounded at 600s. Production health settings unchanged.\n")
     try:
-        record.write("## Environment\n\nHost and development-container OMP_NUM_THREADS=2 and MKL_NUM_THREADS=2. Existing torch warm-up overrides its intra-op thread count to min(4, os.cpu_count()); these variables are not a two-thread torch cap. NER runtime=torch, enabled=true, local benchmark timeout=60000 ms (production default unchanged). HTTP client timeout=120s.\n\n```json\n" + json.dumps(hardware(), indent=2) + "\n```")
+        try:
+            host_hardware = hardware()
+        except (OSError, subprocess.SubprocessError, ValueError):
+            record.steps.append(("Host environment capture", 1))
+            record.write("\n### Host environment capture\n\nExit: 1. Probe unavailable; no raw child error retained.")
+            raise CheckFailed("host_environment_capture") from None
+        record.steps.append(("Host environment capture", 0))
+        record.write("## Environment\n\nHost and development-container OMP_NUM_THREADS=2 and MKL_NUM_THREADS=2. Existing torch warm-up overrides its intra-op thread count to min(4, os.cpu_count()); these variables are not a two-thread torch cap. NER runtime=torch, enabled=true, local benchmark timeout=60000 ms (production default unchanged). HTTP client timeout=120s.\n\n```json\n" + json.dumps(host_hardware, indent=2) + "\n```")
         commit = record.run("Source commit", ["git", "rev-parse", "HEAD"], env, metadata=True).strip()
         dirty = subprocess.run(["git", "status", "--porcelain", "--", ".", ":!docs/run-records"], cwd=ROOT, capture_output=True, check=True).stdout
         record.write(f"\nDirty checkout excluding run records: {bool(dirty)}.")

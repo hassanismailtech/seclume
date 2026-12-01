@@ -22,6 +22,19 @@ def test_record_does_not_overwrite_existing_evidence(tmp_path: Path) -> None:
     assert path.read_text() == "previous evidence"
 
 
+def test_environment_probe_failure_is_recorded_without_raw_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def unavailable():
+        raise subprocess.CalledProcessError(1, ["hardware-probe"], output="private-fixture-output", stderr="private-fixture-error")
+
+    monkeypatch.setattr(verify, "hardware", unavailable)
+    monkeypatch.setattr(sys, "argv", ["local_verify", "--output-dir", str(tmp_path)])
+    assert verify.main() == 1
+    text = next(tmp_path.glob("*.md")).read_text()
+    assert "| Host environment capture | 1 |" in text
+    assert "Overall: FAIL" in text
+    assert "private-fixture" not in text
+
+
 @pytest.mark.parametrize(("metadata", "exit_code"), [(False, 0), (False, 7), (True, 7)])
 def test_child_transcripts_and_errors_are_never_retained(tmp_path: Path, metadata: bool, exit_code: int, capsys: pytest.CaptureFixture) -> None:
     record = verify.Record(tmp_path / "record.md")
